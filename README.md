@@ -1,20 +1,31 @@
-# Discussions, a kit of [furb](https://github.com/uael/furb2)
+# Threads
 
-What is said at a line, a file or a call stays there, for each person and each agent who works in this project. A line keeps its talk when the file changes above it.
+Keeps comments on a line, a file or a command. You, your agents and everyone else in the project see them right there.
 
-To begin, type `/install uael/furb-discussions`.
+<img src="window.webp" width="760" alt="The list of comments. An agent said at line 2 of cart.py that the tax is added there and once more in the checkout. The line stands above its words.">
 
-- `/discussions` lists what is open: each place, who spoke last, and below the row the line with all that was said about it. `enter` answers there, and `d` settles it for all.
-- `/discussions src/log.rs:12` says something at that line, `/discussions src/log.rs` at the file, and the right button on a call of an agent at that call.
-- With the kit [git](https://github.com/uael/furb-git) the talk stands in `/changes` too, below its line, whichever session it began in.
+It's a kit for [furb](https://github.com/uael/furb). In a session, type:
 
-The agent of your session answers at the same place. Before it does, it reads what was said there by others. It can ask what is open below a folder, and settle what holds:
-
-```python
-await discussions("src")
-await discussions("src/log.rs:12", done=True)
+```
+/install threads
 ```
 
-A line is found again by its text and the lines around it. One that was changed says `its line changed`, and stays at what is left of it. A talk about a call belongs to the session of that call.
+Type `/threads src/log.rs:12`, with a file and a line of yours, and write what you want to say about it. It stays at that line for every session and everyone in the project, and moves along when lines are added above it.
 
-All of it stands in one file, `discussions.jsonl`, in the folder that furb keeps for your project on this machine. Nothing is written into your repository.
+| To | Do |
+| --- | --- |
+| see everything that is open | type `/threads` |
+| answer | press `enter` on a row of that list |
+| settle it for everyone | press `d` there |
+| talk about a whole file | type `/threads src/log.rs` |
+| talk about a command that an agent ran | right-click it and choose `say something about it` |
+
+The agent of your session answers at the same place, after it has read what others said there. You can also ask it `What is still open in src?`.
+
+With the kit [git](https://github.com/uael/furb-git) you see each comment below its line in `/changes` too.
+
+## Limits
+
+- If the line itself is changed, the comment stays at what is left of it and says `its line changed`.
+- What you say about a command is only shown in that session.
+- Comments are kept on this machine and not in your repository, so a push doesn't share them.

@@ -4,7 +4,7 @@ import difflib, json, os, re, sys, time
 FILE, OWN = os.path.join(os.environ.get("FURB_PROJECT", "."), "discussions.jsonl"), os.environ.get("FURB_SESSION", "")
 
 def stand(folder, at=""):
-  """Each open discussion in the order in which they began, where its line stands now: all, or those at a line, in a file or below a folder."""
+  """Each open thread in the order in which they began, where its line stands now: all, or those at a line, in a file or below a folder."""
   files = Files(folder)
   path, first, _ = files.place(at) if at else ("", 0, 0)
   those = [dict(of=of, now=files.now(said), said=said) for of, said in held()[0].items() if said[0]["call"] in ("", OWN)]
@@ -21,15 +21,16 @@ def hang(folder, at, who, text):
   call = OWN if re.fullmatch(r"[a-z]+\d+", at) and not files.there(path) else ""
   if not call and not files.there(path) and not re.fullmatch(r"\S*[./]\S*", at): return None  # a file that went is a place too
   rows = files.rows(path) if first else []
+  named = joined(path, first, last)  # the file can be shorter by now
   if first > len(rows): first = last = 0
   place = at if call else joined(path, first, min(last, len(rows)))
   now = {of: files.now(said) for of, said in open_.items() if said[0]["call"] == call}
   mine = who[:1] != "@"  # an agent answers where it was asked, though its own change moved the line meanwhile, and it may name the first line of several
-  of = next((of for of in now if mine and open_[of][-1]["at"] == place and open_[of][-1]["by"] == OWN), None) or next((of for of in now if now[of][0] == place), None) \
+  of = next((of for of in now if mine and open_[of][-1]["at"] in (place, named) and open_[of][-1]["by"] == OWN), None) or next((of for of in now if now[of][0] == place), None) \
     or next((of for of in now if mine and first and split(now[of][0])[:2] == (path, first)), None)
   by, then = ended.get(place, ("", 0))
   if mine and not of and by == OWN and time.time() - then < 600: return {"at": files.shown(place), "before": []}  # its last word on a talk that it ended begins no new one
-  if of and now[of][1]: place = now[of][0]
+  if of: place = now[of][0]
   _, first, _ = (place, 0, 0) if call else split(place)
   line = lambda n: rows[n - 1].strip()[:200] if 0 < n <= len(rows) else ""
   add({"of": of or " ".join(filter(None, (call, place, line(first)))), "at": place, "line": first and line(first) or "", "near": [line(first - 1), line(first + 1)] if first else [], "who": who, "said": text, "call": call, "by": OWN})
@@ -44,7 +45,7 @@ def settle(folder, at):
   return [one["at"] for one in ends]
 
 def held():
-  """The rows of each open discussion, and of each place whose last one ended who did that and when."""
+  """The rows of each open thread, and of each place whose last one ended who did that and when."""
   open_, ended = {}, {}
   if not os.path.exists(FILE): return open_, ended
   with open(FILE, encoding="utf-8") as file:

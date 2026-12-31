@@ -1,2 +1,4 @@
-title = "Discussions"
-about = "What is said at a line, a file or a call stays there for all, and follows its line."
+title = "Threads"
+name = "threads"
+was = ["discussions"]
+about = "Keeps comments on a line, a file or a command. You, your agents and everyone else in the project see them right there."
