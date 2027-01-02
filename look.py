@@ -95,7 +95,7 @@ class Files:
     beside = lambda n: sum(0 < k <= len(rows) and rows[k - 1] == one for k, one in ((n - 1, row["near"][0]), (n + 1, row["near"][1])))
     lo = max(0, first - 200)
     like = {row["line"], *difflib.get_close_matches(row["line"], rows[lo:first + 200], 5, 0.6)}
-    those = [n for n, one in enumerate(rows, 1) if one in like]
+    those = [n for n, one in enumerate(rows, 1) if one in like or abs(n - first) < 200 and any(row["near"]) and beside(n) == 2]  # one that was written anew stands between the same lines
     if not those: return row["at"], False
     n = max(those, key=lambda n: (beside(n) + (rows[n - 1] == row["line"]), -abs(n - first)))
     return joined(path, n, n + last - first), rows[n - 1] == row["line"]

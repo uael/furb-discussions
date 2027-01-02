@@ -26,6 +26,11 @@ def changed(w):
   w.put("src/b.py", "import x\na = 1\nb = 2\n\nb = 2\nc = 3 + 1\n")
   read = lists(w)
   assert "src/b.py:6, whose line changed since" in read, read
+  w.put("src/n.py", "\n".join("123456789"))
+  asks(w, "src/n.py:3", "Why this one?")
+  w.put("src/n.py", "\n".join(["n", "1", "2", "three", *"456789"]))
+  read = lists(w, "src/n.py")
+  assert "src/n.py:4, whose line changed since" in read, read
 
 def answers(w):
   """An agent answers where it was asked, though its own change moved the line meanwhile"""
@@ -85,7 +90,7 @@ def nowhere(w):
   asks(w, "the weather", "It rains")
   assert "Nothing is open" in lists(w)
 
-LAWS = {follows: ('(beside(n) + (rows[n - 1] == row["line"]), -abs(n - first))', "-abs(n - first)"), changed: ('first), rows[n - 1] == row["line"]', "first), True"),
+LAWS = {follows: ('(beside(n) + (rows[n - 1] == row["line"]), -abs(n - first))', "-abs(n - first)"), changed: [('first), rows[n - 1] == row["line"]', "first), True"), (" and beside(n) == 2", " and 0")],
   answers: ("if of: place = now[of][0]", "if of and now[of][1]: place = now[of][0]"), before: ('f"first {at}"', 'f"later {at}"'), together: ('open(FILE, "a+b")', 'open(FILE, "w+b")'),
   ends: ('open_.pop(row["of"], None)', "pass"), after: ("by == OWN and time.time()", "by != OWN and time.time()"), calls_: ('if said[0]["call"] in ("", OWN)', ""), nowhere: (r""" and not re.fullmatch(r"\S*[./]\S*", at)""", " and False")}
 
